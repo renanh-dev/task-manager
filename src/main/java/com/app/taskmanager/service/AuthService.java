@@ -113,12 +113,12 @@ public class AuthService {
     @Transactional
     public void logout(RefreshTokenRequest request) {
         RefreshToken token = refreshTokenService.revoke(request.refreshToken());
-        log.info("User logged out, userId={}, tokenId={}", token.getUser().getId(), token.getId());
+        log.info("User logged out, userId={}, tokenId={}", token.getOwner().getId(), token.getId());
     }
 
     @Transactional
     public void logoutFromAllDevices() {
-        refreshTokenService.revokeAllByActiveUser(authUtils.getCurrentUserId());
+        refreshTokenService.revokeAllByActiveUser();
         log.info("User logged out from all devices, userId={}", authUtils.getCurrentUserId());
     }
 }

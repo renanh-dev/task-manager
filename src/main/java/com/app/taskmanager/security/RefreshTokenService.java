@@ -29,6 +29,8 @@ public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
+    private final AuthUtils authUtils;
+
     @Transactional
     public String issue(User owner, Instant absoluteExpiry) {
         String raw = UUID.randomUUID().toString();
@@ -76,8 +78,8 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    public void revokeAllByActiveUser(Long userId) {
-        refreshTokenRepository.revokeAllByUserId(userId);
+    public void revokeAllByActiveUser() {
+        refreshTokenRepository.revokeAllByUserId(authUtils.getCurrentUserId());
     }
 
     // - private -
