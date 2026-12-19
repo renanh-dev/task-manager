@@ -30,12 +30,12 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional
-    public String issue(User user, Instant absoluteExpiry) {
+    public String issue(User owner, Instant absoluteExpiry) {
         String raw = UUID.randomUUID().toString();
 
         RefreshToken token = RefreshToken.builder()
                 .tokenHash(hash(raw))
-                .user(user)
+                .owner(owner)
                 .expiresAt(Instant.now().plusMillis(refreshExpiration))
                 .absoluteExpiresAt(absoluteExpiry)
                 .build();
@@ -51,8 +51,8 @@ public class RefreshTokenService {
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid refresh token."));
 
         if (token.isRevoked()) {
-            log.warn("Refresh token reuse detected, userId={}", token.getUser().getId());
-            refreshTokenRepository.revokeAllByUserId(token.getUser().getId());
+            log.warn("Refresh token reuse detected, userId={}", token.getOwner().getId());
+            refreshTokenRepository.revokeAllByUserId(token.getOwner().getId());
             throw new RefreshTokenException("Session invalidated due to token reuse. Please log in again.");
         }
 
@@ -62,7 +62,7 @@ public class RefreshTokenService {
         }
 
         token.revoke();
-        return new RefreshTokenContext(token.getUser(), token.getAbsoluteExpiresAt());
+        return new RefreshTokenContext(token.getOwner(), token.getAbsoluteExpiresAt());
     }
 
     @Transactional

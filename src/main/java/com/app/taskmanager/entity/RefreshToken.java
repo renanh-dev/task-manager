@@ -24,7 +24,7 @@ public class RefreshToken {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User owner;
 
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
@@ -40,9 +40,9 @@ public class RefreshToken {
     private Instant absoluteExpiresAt;
 
     @Builder
-    public RefreshToken(String tokenHash, User user, Instant expiresAt, Instant absoluteExpiresAt) {
+    public RefreshToken(String tokenHash, User owner, Instant expiresAt, Instant absoluteExpiresAt) {
         this.tokenHash = tokenHash;
-        this.user = user;
+        this.owner = owner;
         this.expiresAt = expiresAt;
         this.absoluteExpiresAt = absoluteExpiresAt;
         this.revoked = false;

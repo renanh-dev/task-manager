@@ -51,7 +51,7 @@ public class RefreshTokenServiceTest {
 
         refreshToken = RefreshToken.builder()
                 .tokenHash("tokenHash")
-                .user(user)
+                .owner(user)
                 .expiresAt(Instant.now().plusMillis(refreshExpiration))
                 .absoluteExpiresAt(Instant.now().plusMillis(refreshAbsoluteExpiry))
                 .build();
@@ -77,7 +77,7 @@ public class RefreshTokenServiceTest {
         RefreshTokenContext context = refreshTokenService.validateAndRevoke("raw");
 
         assertThat(refreshToken.isRevoked()).isTrue();
-        assertThat(context.user()).isEqualTo(refreshToken.getUser());
+        assertThat(context.user()).isEqualTo(refreshToken.getOwner());
         assertThat(context.absoluteExpiresAt()).isEqualTo(refreshToken.getAbsoluteExpiresAt());
     }
 
@@ -99,7 +99,7 @@ public class RefreshTokenServiceTest {
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("Session invalidated due to token reuse. Please log in again.");
 
-        verify(refreshTokenRepository).revokeAllByUserId(refreshToken.getUser().getId());
+        verify(refreshTokenRepository).revokeAllByUserId(refreshToken.getOwner().getId());
     }
 
     @Test

@@ -12,10 +12,10 @@ import java.util.Optional;
 @Repository
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long> {
 
-    @Query("SELECT rt FROM RefreshToken rt JOIN FETCH rt.user WHERE rt.tokenHash = :tokenHash")
+    @Query("SELECT rt FROM RefreshToken rt JOIN FETCH rt.owner WHERE rt.tokenHash = :tokenHash")
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
     @Modifying
-    @Query("UPDATE RefreshToken t SET t.revoked = true WHERE t.user.id = :userId AND t.revoked = false")
+    @Query("UPDATE RefreshToken t SET t.revoked = true WHERE t.owner.id = :userId AND t.revoked = false")
     void revokeAllByUserId(@Param("userId") Long userId);
 }
