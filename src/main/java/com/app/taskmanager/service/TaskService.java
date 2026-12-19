@@ -4,12 +4,14 @@ import com.app.taskmanager.dto.request.TaskRequest;
 import com.app.taskmanager.dto.request.TaskUpdateRequest;
 import com.app.taskmanager.dto.response.TaskResponse;
 import com.app.taskmanager.entity.Task;
+import com.app.taskmanager.entity.User;
 import com.app.taskmanager.enums.TaskStatus;
 import com.app.taskmanager.exception.ResourceNotFoundException;
 import com.app.taskmanager.exception.ForbiddenException;
 import com.app.taskmanager.metrics.AppMetrics;
 import com.app.taskmanager.repository.TaskRepository;
 import com.app.taskmanager.security.AuthUtils;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -91,6 +93,14 @@ public class TaskService {
         taskRepository.save(task);
 
         log.info("Task soft deleted, taskId={}, ownerId={}", task.getId(), authUtils.getCurrentUserId());
+    }
+
+    @Transactional
+    public void deleteAllTasks() {
+        Long userId = authUtils.getCurrentUserId();
+
+        taskRepository.softDeleteAllTasksByOwnerId(userId);
+        log.info("All tasks soft deleted, ownerId={}", userId);
     }
 
     @Transactional

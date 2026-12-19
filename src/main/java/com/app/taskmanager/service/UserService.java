@@ -7,6 +7,7 @@ import com.app.taskmanager.exception.InvalidCredentialsException;
 import com.app.taskmanager.exception.ResourceNotFoundException;
 import com.app.taskmanager.repository.UserRepository;
 import com.app.taskmanager.security.AuthUtils;
+import com.app.taskmanager.security.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -26,11 +27,18 @@ public class UserService {
 
     private final AuthUtils authUtils;
 
+    private final TaskService taskService;
+
+    private final RefreshTokenService refreshTokenService;
+
     @Transactional
+    @CacheEvict(value = "users", key = "@authUtils.getCurrentUserId()")
     public void deleteOwnUser() {
         Long userId = authUtils.getCurrentUserId();
 
         userRepository.softDeleteByUserId(userId);
+        taskService.deleteAllTasks();
+        refreshTokenService.revokeAllByActiveUser();
 
         log.info("User soft deleted, userId={}", userId);
     }
