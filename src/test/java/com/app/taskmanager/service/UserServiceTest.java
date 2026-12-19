@@ -3,7 +3,7 @@ package com.app.taskmanager.service;
 import com.app.taskmanager.dto.request.UserUpdateRequest;
 import com.app.taskmanager.entity.User;
 import com.app.taskmanager.enums.Role;
-import com.app.taskmanager.exception.InvalidCredentialsException;
+import com.app.taskmanager.exception.ResourceConflictException;
 import com.app.taskmanager.repository.UserRepository;
 import com.app.taskmanager.security.AuthUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +95,7 @@ public class UserServiceTest {
         when(userRepository.existsByUsername("takenUsername")).thenReturn(true);
 
         assertThatThrownBy(() -> userService.changeCredentials(request))
-                .isInstanceOf(InvalidCredentialsException.class)
+                .isInstanceOf(ResourceConflictException.class)
                 .hasMessage("Username is already taken.");
     }
 
@@ -105,7 +105,7 @@ public class UserServiceTest {
         when(userRepository.existsByEmail("taken@email.com")).thenReturn(true);
 
         assertThatThrownBy(() -> userService.changeCredentials(request))
-                .isInstanceOf(InvalidCredentialsException.class)
+                .isInstanceOf(ResourceConflictException.class)
                 .hasMessage("Email is already taken.");
     }
 

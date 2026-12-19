@@ -3,7 +3,7 @@ package com.app.taskmanager.service;
 import com.app.taskmanager.dto.request.UserUpdateRequest;
 import com.app.taskmanager.dto.response.UserResponse;
 import com.app.taskmanager.entity.User;
-import com.app.taskmanager.exception.InvalidCredentialsException;
+import com.app.taskmanager.exception.ResourceConflictException;
 import com.app.taskmanager.exception.ResourceNotFoundException;
 import com.app.taskmanager.repository.UserRepository;
 import com.app.taskmanager.security.AuthUtils;
@@ -50,11 +50,11 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if (request.username() != null && userRepository.existsByUsername(request.username()) && !request.username().equals(user.getUsername())) {
-            throw new InvalidCredentialsException("Username is already taken.");
+            throw new ResourceConflictException("Username is already taken.");
         }
 
         if (request.email() != null && userRepository.existsByEmail(request.email()) && !request.email().equals(user.getEmail())) {
-            throw new InvalidCredentialsException("Email is already taken.");
+            throw new ResourceConflictException("Email is already taken.");
         }
 
         if (request.username() != null) user.changeUsername(request.username());
