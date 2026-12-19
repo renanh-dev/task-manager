@@ -71,8 +71,4 @@ public class UserService {
         return UserResponse.from(userRepository.findById(authUtils.getCurrentUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found")));
     }
-
-    public User getReferenceById(Long userId) { // when in need of lazy initialization/proxy
-        return userRepository.getReferenceById(userId);
-    }
 }

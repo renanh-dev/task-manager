@@ -32,7 +32,7 @@ public class TaskService {
 
     private final AppMetrics appMetrics;
 
-    private final UserService userService;
+    private final EntityManager entityManager;
 
     @Transactional(readOnly = true)
     public Page<TaskResponse> getTasks(Pageable pageable) {
@@ -68,7 +68,7 @@ public class TaskService {
         Task task = Task.builder()
                 .title(taskRequest.title())
                 .description(taskRequest.description())
-                .owner(userService.getReferenceById(ownerId))
+                .owner(entityManager.getReference(User.class, ownerId))
                 .status(TaskStatus.TODO)
                 .build();
 

@@ -12,6 +12,7 @@ import com.app.taskmanager.exception.ForbiddenException;
 import com.app.taskmanager.metrics.AppMetrics;
 import com.app.taskmanager.repository.TaskRepository;
 import com.app.taskmanager.security.AuthUtils;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,6 +42,9 @@ public class TaskServiceTest {
 
     @Mock
     private UserService userService;
+
+    @Mock
+    private EntityManager entityManager;
 
     @InjectMocks
     private TaskService taskService;
@@ -101,7 +105,7 @@ public class TaskServiceTest {
     void createTask_savesTaskAndReturnsResponse() {
         TaskRequest request = new TaskRequest("something", "nothing");
         when(authUtils.getCurrentUserId()).thenReturn(owner.getId());
-        when(userService.getReferenceById(owner.getId())).thenReturn(owner);
+        when(entityManager.getReference(User.class, 1L)).thenReturn(owner);
 
         when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> {
             Task saved = invocation.getArgument(0);
