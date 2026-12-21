@@ -1,40 +1,117 @@
-### Create task
-POST http://localhost:8080/api/tasks
+# Task Manager API: essential requests (IntelliJ HTTP Client)
+#
+# Run top to bottom: Register -> Login -> everything else.
+# Login and Refresh store the tokens, and Create task stores the task id,
+# so the other requests pick them up automatically.
+# Start the app first (docker compose up --build) with SPRING_PROFILES_ACTIVE=dev.
+
+@host = http://localhost:8080
+
+###############################################################################
+# Auth
+###############################################################################
+
+### Register
+POST {{host}}/api/auth/register
 Content-Type: application/json
 
 {
-  "title": "Wash the car.",
-  "description": "White car, sedan."
+  "username": "alice",
+  "email": "alice@example.com",
+  "password": "Password123"
 }
 
-### List tasks
-GET http://localhost:8080/api/tasks
-
-### Find by id
-GET http://localhost:8080/api/tasks/1
-
-### Delete
-DELETE http://localhost:8080/api/tasks/1
-
-### Patch
-PATCH http://localhost:8080/api/tasks/1
+### Login (identifier can be the username or the email)
+POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "title": "title",
-  "description": "description",
+  "identifier": "alice",
+  "password": "Password123"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### Refresh (the old refresh token is revoked; a new pair is issued)
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### Logout (revokes this refresh token)
+DELETE {{host}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###############################################################################
+# Tasks
+###############################################################################
+
+### Create task
+POST {{host}}/api/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Write the README",
+  "description": "Setup, API overview and design decisions"
+}
+
+> {%
+    client.global.set("taskId", response.body.id);
+%}
+
+### List tasks (paginated)
+GET {{host}}/api/tasks?page=0&size=20
+Authorization: Bearer {{accessToken}}
+
+### Filter tasks by title and/or status (TODO, IN_PROGRESS, DONE)
+GET {{host}}/api/tasks/filter?title=readme&status=TODO
+Authorization: Bearer {{accessToken}}
+
+### Get task
+GET {{host}}/api/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
+
+### Update task (send at least one field)
+PATCH {{host}}/api/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
   "status": "IN_PROGRESS"
 }
 
-### Login
-POST http://localhost:8080/api/auth/login
+### Delete task
+DELETE {{host}}/api/tasks/{{taskId}}
+Authorization: Bearer {{accessToken}}
 
-### Register
-POST http://localhost:8080/api/auth/register
+###############################################################################
+# User
+###############################################################################
+
+### Get my profile
+GET {{host}}/api/user/me
+Authorization: Bearer {{accessToken}}
+
+### Update my profile (send at least one field)
+PATCH {{host}}/api/user/me
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-    "username": "john",
-    "password": "johnpass",
-    "email": "john@email.com"
+  "email": "alice.new@example.com"
 }
