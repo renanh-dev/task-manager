@@ -43,6 +43,7 @@ public class Task {
     @LastModifiedDate
     private Instant updatedAt;
 
+    @Column(length = 500)
     private String description;
 
     @Column(name = "deleted_at")
